@@ -1,0 +1,41 @@
+docker:
+  host: "unix:///var/run/docker.sock"
+  tls:
+    ca: ""
+    cert: ""
+    key: ""
+    skip_verify: false
+
+collect:
+  inventory:
+    enabled: true
+    interval_seconds: 60
+  stats:
+    enabled: true
+    interval_seconds: 30
+  events:
+    enabled: true
+  logs:
+    enabled: false
+    max_streams: 20
+    include: []
+    exclude: ["uptriva-docker-connector", "docker-connector"]
+    exclude_messages: []
+
+outputs:
+  uptriva:
+    enabled: false
+    endpoint: https://api.uptriva.com
+    token: "$UPTRIVA_TOKEN"
+  webhook:
+    enabled: false
+    url: ""
+    headers:
+      Authorization: "Bearer $WEBHOOK_TOKEN"
+  prometheus:
+    enabled: true
+    listen: ":9100"
+
+batch:
+  size: 200
+  flush_seconds: 10
