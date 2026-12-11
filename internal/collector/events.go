@@ -3,9 +3,11 @@ package collector
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"log"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -59,10 +61,11 @@ func (c *EventsCollector) stream(ctx context.Context, since int64, out chan<- mo
 	query := url.Values{}
 	query.Set("filters", `{"type":["container"]}`)
 	if since > 0 {
-		query.Set("since", time.Unix(since, 0).UTC().Format(time.RFC3339Nano))
+		query.Set("since", strconv.FormatInt(since, 10))
 	}
 	resp, err := c.client.DoRequest(ctx, "/events", query)
 	if err != nil {
+		log.Printf("collector events: stream request failed: %v", err)
 		return since
 	}
 	defer resp.Body.Close()
@@ -71,6 +74,9 @@ func (c *EventsCollector) stream(ctx context.Context, since int64, out chan<- mo
 	for {
 		var event docker.EventMessage
 		if err := decoder.Decode(&event); err != nil {
+			if err != io.EOF {
+				log.Printf("collector events: stream decode: %v", err)
+			}
 			return lastTs
 		}
 		if event.Time > lastTs {

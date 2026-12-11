@@ -27,8 +27,11 @@ Read-only against the Docker API: the connector never starts, stops, restarts or
 cd deploy
 cp config.yaml.example config.yaml
 # paste your conn_ token from the Uptriva connection hub (type: docker) into config.yaml or export UPTRIVA_TOKEN
+export DOCKER_GID=$(stat -c %g /var/run/docker.sock)
 docker compose up -d
 ```
+
+The `DOCKER_GID` export matters: the image runs as a non-root user, and the docker socket is group-owned by `docker` with a group id that varies between hosts. The compose file adds that group to the container so the connector can read the socket while staying unprivileged.
 
 The compose file ships hardened: read-only root filesystem, all capabilities dropped, no-new-privileges, metrics bound to localhost.
 
@@ -37,6 +40,7 @@ Or a plain `docker run`:
 ```bash
 docker run -d --name uptriva-docker \
   --restart unless-stopped \
+  --group-add $(stat -c %g /var/run/docker.sock) \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -v $PWD/config.yaml:/etc/docker-connector/config.yaml:ro \
   -e UPTRIVA_TOKEN=conn_your_token_here \

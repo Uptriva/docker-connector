@@ -19,8 +19,11 @@ func (c Container) Name() string {
 			return trimmed
 		}
 	}
-	if len(c.Names) > 0 {
-		return strings.TrimPrefix(c.Names[0], "/")
+	for _, name := range c.Names {
+		trimmed := strings.TrimPrefix(name, "/")
+		if trimmed != "" {
+			return trimmed
+		}
 	}
 	if len(c.ID) >= 12 {
 		return c.ID[:12]
@@ -91,19 +94,6 @@ type StatsJSON struct {
 	PidsStats struct {
 		Current uint64 `json:"current"`
 	} `json:"pids_stats"`
-}
-
-func CPUPercent(stats StatsJSON) float64 {
-	cpuDelta := float64(stats.CPUStats.CPUUsage.TotalUsage) - float64(stats.PreCPUStats.CPUUsage.TotalUsage)
-	systemDelta := float64(stats.CPUStats.SystemCPUUsage) - float64(stats.PreCPUStats.SystemCPUUsage)
-	if systemDelta <= 0 || cpuDelta < 0 {
-		return 0
-	}
-	onlineCPUs := float64(stats.CPUStats.OnlineCPUs)
-	if onlineCPUs == 0 {
-		onlineCPUs = 1
-	}
-	return (cpuDelta / systemDelta) * onlineCPUs * 100
 }
 
 func MemoryUsage(stats StatsJSON) uint64 {

@@ -10,6 +10,8 @@ services:
       - no-new-privileges:true
     environment:
       UPTRIVA_TOKEN: ${UPTRIVA_TOKEN}
+    group_add:
+      - ${DOCKER_GID:?run export DOCKER_GID=$(stat -c %g /var/run/docker.sock) first so the container user can read the socket}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./config.yaml:/etc/docker-connector/config.yaml:ro
