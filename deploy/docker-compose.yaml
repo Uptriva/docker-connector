@@ -15,5 +15,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./config.yaml:/etc/docker-connector/config.yaml:ro
+      - connector-bin:/connector/bin
     ports:
       - "127.0.0.1:9100:9100"
+
+volumes:
+  connector-bin:

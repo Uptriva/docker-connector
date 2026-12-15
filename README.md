@@ -49,6 +49,18 @@ docker run -d --name uptriva-docker \
 
 Remote Docker hosts work too: set `docker.host` to `tcp://host:2376` with the TLS client certs in `docker.tls`.
 
+## Self-update
+
+The connector watches its own GitHub releases and updates itself in place: it downloads the binary for its platform, verifies it against the release `checksums.txt`, swaps it atomically next to the running binary (keeping a `.bak` rollback copy) and restarts. If the new binary fails to start twice in a row the previous one is restored automatically.
+
+The compose file mounts a small named volume at `/connector/bin` so the updated binary persists across container restarts and recreation; pulling a newer image always wins over the volume copy. Bare binary installs update directly on disk.
+
+```yaml
+update:
+  enabled: true        # set false to pin the running version
+  interval_hours: 6    # release check cadence
+```
+
 ## Outputs
 
 Enable any combination; every batch fans out to all enabled outputs.

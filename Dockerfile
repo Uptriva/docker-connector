@@ -6,16 +6,18 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
-RUN CGO_ENABLED=0 go build -o /docker-connector ./cmd/connector
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -ldflags "-s -w -X main.version=$VERSION" -o /docker-connector ./cmd/connector
 
 FROM alpine:3.21
 
-RUN adduser -D -u 1000 connector
+RUN adduser -D -u 1000 connector && mkdir -p /connector && chown connector:connector /connector
 USER connector
 
-COPY --from=builder /docker-connector /usr/local/bin/docker-connector
+COPY --from=builder /docker-connector /dist/docker-connector
+COPY --chmod=755 docker-entrypoint.sh /entrypoint.sh
 
 EXPOSE 9100
 
-ENTRYPOINT ["docker-connector"]
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["-config", "/etc/docker-connector/config.yaml"]
